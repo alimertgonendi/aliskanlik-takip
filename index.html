@@ -52,7 +52,7 @@
   .bar i { display:block; height:100%; background:var(--green); }
   @media print { body { padding:0; zoom:.72; }
     @page { size:A4; margin:10mm; }
-    .habits .today { background:none !important; } td.pct, #renoPct { color:transparent; }
+    .habits .today { background:none !important; } .habits .name { position:static; } td.pct, #renoPct { color:transparent; }
     input[type=date] { color:transparent; width:150px; } input::-webkit-calendar-picker-indicator { display:none; } .note { display:none; } h2 { break-after:avoid; } .block { break-inside:avoid; } }
 </style>
 </head>
@@ -115,9 +115,8 @@ const HABITS = ['06:00–07:00 arası kalk', '2-3 L su iç', 'Sağlıklı beslen
   'Tadilatı kontrol et', 'Ekran süresi < 3 saat', 'Odayı topla', 'Yarını planla',
   '22:00–23:00 arası yat'];
 const GERMAN = ['Lesen', 'Hören', 'Schreiben'];
-const BOOKS = Array(12).fill(0);
-const RENO = ['Ölçü al, ne istediğimi yaz', 'En az 3 usta teklifi al', 'Bütçe ve takvimi kesinleştir',
-  'Söküm / kırım', 'Elektrik ve priz yerleri', 'Su / ısıtma tesisatı', 'Sıva, alçı, tavan', 'Boya',
+const BOOKS = Array(4).fill(0);
+const RENO = ['Ölçü al, ne istediğimi yaz', 'Söküm / kırım', 'Elektrik ve priz yerleri', 'Boya',
   'Zemin (parke / laminat)', 'Aydınlatma', 'Mobilya, masa, raf', 'Temizlik ve taşınma'];
 
 const wd = ['Pz','Pt','Sa','Ça','Pe','Cu','Ct']; // Pazar..Cumartesi
@@ -154,7 +153,6 @@ $('books').innerHTML = b;
 // Renovation
 let r = '<tr><th>İş</th><th>Kim / usta</th><th>Başlangıç</th><th>Bitiş</th><th>Bütçe</th><th>Durum</th></tr>';
 RENO.forEach((s, i) => r += `<tr>${ed('rn' + i, s, 'td')}${ed('rw' + i, '', 'td')}${ed('rs' + i, '', 'td')}${ed('re' + i, '', 'td')}${ed('rb' + i, '', 'td')}${cell('r' + i)}</tr>`);
-r += `<tr><td><b>TOPLAM</b></td><td></td><td></td><td></td>${ed('rTotal', '', 'td')}<td></td></tr>`;
 $('reno').innerHTML = r;
 
 // Click cells: habits cycle ✓/✗, others also allow ⏳
