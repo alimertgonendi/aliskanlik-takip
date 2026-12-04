@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aralık 2026 — Her gün %1 daha iyi</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap">
+<style>
+  :root { --ink:#1e3a8a; --red:#c62828; --green:#2e7d32; --line:#cfd8dc; --paper:#fbfbf7; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:24px; font-family:'Patrick Hand','Comic Sans MS',cursive; color:var(--ink); font-size:16px;
+    background-color:var(--paper);
+    background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);
+    background-size:20px 20px; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .page { max-width:1060px; margin:0 auto; }
+  h1 { font-size:34px; margin:0 0 16px; font-weight:normal; letter-spacing:1px; }
+  h1 .tag { color:var(--red); border:2px solid var(--red); padding:0 8px; margin-left:8px; }
+  h2 { font-size:22px; font-weight:normal; color:var(--red); margin:28px 0 8px; text-decoration:underline; text-underline-offset:4px; }
+  table { border-collapse:collapse; background:rgba(255,255,255,.55); }
+  th, td { border:1.5px solid var(--ink); padding:0 4px; height:22px; font-weight:normal; text-align:center; }
+  .habits td.c, .habits th.d { width:24px; min-width:24px; padding:0; }
+  .habits th.d { font-size:13px; line-height:1.1; }
+  .habits th.d.we { color:var(--red); }
+  .habits th.d.today, .habits td.today { background:#fff3c4; }
+  .name { text-align:left; white-space:nowrap; text-transform:uppercase; min-width:190px; }
+  .scroll { overflow-x:auto; }
+  .habits .name { position:sticky; left:0; z-index:1; background:var(--paper); }
+  #sleep, #mood { overflow-x:auto; }
+  @media (max-width:700px) { body { padding:10px; } h1 { font-size:24px; } .name { min-width:150px; } #sleep svg, #mood svg { min-width:820px; } }
+  td.c { cursor:pointer; user-select:none; font-size:18px; line-height:1; }
+  td.c.s1::after { content:'✓'; color:var(--green); }
+  td.c.s2::after { content:'✗'; color:var(--red); }
+  td.c.s3::after { content:'⏳'; font-size:14px; }
+  .pct { min-width:44px; color:var(--green); }
+  [contenteditable] { outline:none; }
+  [contenteditable]:focus { background:#fff3c4; }
+  table.wide { width:100%; }
+  .wide td, .wide th { text-align:left; padding:2px 8px; }
+  .books td { height:32px; }
+  .books td:first-child { width:45%; }
+  .wide td.c { text-align:center; width:56px; }
+  .row { display:flex; gap:32px; flex-wrap:wrap; align-items:flex-start; }
+  .row > div { flex:1 1 440px; }
+  .lines p { margin:4px 0; border-bottom:1.5px dashed var(--ink); min-height:26px; }
+  .lines b { color:var(--red); font-weight:normal; }
+  svg { width:100%; height:auto; background:rgba(255,255,255,.55); cursor:crosshair; }
+  svg text { font-family:inherit; fill:var(--ink); }
+  .note { font-size:14px; opacity:.75; margin:4px 0 0; }
+  .big { color:var(--red); font-size:22px; }
+  input[type=date] { font:inherit; color:var(--ink); background:transparent; border:none; border-bottom:1.5px dashed var(--ink); }
+  .bar { height:12px; border:1.5px solid var(--ink); width:220px; display:inline-block; vertical-align:middle; }
+  .bar i { display:block; height:100%; background:var(--green); }
+  @media print { body { padding:0; zoom:.72; }
+    @page { size:A4; margin:10mm; }
+    .habits .today { background:none !important; } td.pct, #renoPct { color:transparent; }
+    input[type=date] { color:transparent; width:150px; } input::-webkit-calendar-picker-indicator { display:none; } .note { display:none; } h2 { break-after:avoid; } .block { break-inside:avoid; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>ARALIK 2026 <span class="tag">HER GÜN %1 DAHA İYİ</span></h1>
+
+  <div class="scroll"><table class="habits" id="habits"></table></div>
+  <p class="note">Kutuya tıkla: ✓ → ✗ → boş. Görev adlarına ve tüm yazılara tıklayıp değiştirebilirsin. Her şey bu tarayıcıda kendiliğinden kaydedilir.</p>
+
+  <div class="block">
+    <h2>UYKU TAKİBİ (SAAT)</h2>
+    <div id="sleep"></div>
+  </div>
+  <div class="block">
+    <h2>RUH HALİ TAKİBİ</h2>
+    <div id="mood"></div>
+  </div>
+  <p class="note">Grafikte o günün sütununa tıkla, nokta konur. Aynı noktaya tekrar tıklarsan silinir.</p>
+
+  <div class="block">
+    <h2>ALMANCA C1 SINAVI</h2>
+    <p>Sınav tarihi: <input type="date" id="examDate"> <span class="big" id="countdown"></span></p>
+    <table class="wide" id="german"></table>
+  </div>
+
+  <div class="block">
+    <h2>OKUMA LİSTESİ</h2>
+    <p class="lines"><b>Bu ayki hedef:</b> <span contenteditable data-t="readGoal2">Günde 10 sayfa</span></p>
+    <table class="wide books" id="books"></table>
+  </div>
+
+  <div class="block">
+    <h2>ÜST KAT OFİS TADİLATI</h2>
+    <p>Hedef bitiş: <input type="date" id="renoDate"> <span class="big" id="renoCountdown"></span> &nbsp; İlerleme: <span class="bar"><i id="renoBar"></i></span> <span id="renoPct"></span></p>
+    <table class="wide" id="reno"></table>
+    <p class="note">Durum sütunu: ⏳ sürüyor → ✓ bitti → ✗ sorun var → boş.</p>
+  </div>
+
+  <div class="block">
+    <h2>AY SONU DEĞERLENDİRMESİ</h2>
+    <div class="lines">
+      <p><b>EN BÜYÜK KAZANCIM:</b> <span contenteditable data-t="win"></span></p>
+      <p><b>NE ÖĞRENDİM:</b> <span contenteditable data-t="learn"></span></p>
+      <p><b>OCAK ODAĞIM:</b> <span contenteditable data-t="next"></span></p>
+    </div>
+  </div>
+</div>
+
+<script>
+const KEY = 'tracker-2026-12', YEAR = 2026, MONTH = 11, DAYS = 31;
+const S = Object.assign({ c:{}, t:{}, sleep:{}, mood:{}, d:{} }, JSON.parse(localStorage.getItem(KEY) || '{}'));
+const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+const $ = id => document.getElementById(id);
+const now = new Date();
+const today = now.getFullYear() === YEAR && now.getMonth() === MONTH ? now.getDate() : 0;
+
+const HABITS = ['06:00–07:00 arası kalk', '2-3 L su iç', 'Sağlıklı beslen', '10.000 adım', 'Spor',
+  'Knowt\'ta kelime çalış', 'Almanca çalış > 1 saat', 'Almanca yaz', '10 sayfa kitap oku',
+  'Tadilatı kontrol et', 'Ekran süresi < 3 saat', 'Odayı topla', 'Yarını planla',
+  '22:00–23:00 arası yat'];
+const GERMAN = ['Lesen', 'Hören', 'Schreiben'];
+const BOOKS = Array(12).fill(0);
+const RENO = ['Ölçü al, ne istediğimi yaz', 'En az 3 usta teklifi al', 'Bütçe ve takvimi kesinleştir',
+  'Söküm / kırım', 'Elektrik ve priz yerleri', 'Su / ısıtma tesisatı', 'Sıva, alçı, tavan', 'Boya',
+  'Zemin (parke / laminat)', 'Aydınlatma', 'Mobilya, masa, raf', 'Temizlik ve taşınma'];
+
+const wd = ['Pz','Pt','Sa','Ça','Pe','Cu','Ct']; // Pazar..Cumartesi
+const ed = (k, def, tag='span') => `<${tag} contenteditable data-t="${k}">${def}</${tag}>`;
+const cell = (k, extra='') => `<td class="c ${extra}" data-k="${k}"></td>`;
+
+// Habit grid
+let h = '<tr><th class="name">GÜNLÜK GÖREVLER</th>';
+for (let d = 1; d <= DAYS; d++) {
+  const w = new Date(YEAR, MONTH, d).getDay();
+  h += `<th class="d${w === 0 || w === 6 ? ' we' : ''}${d === today ? ' today' : ''}">${d}<br>${wd[w]}</th>`;
+}
+h += '<th class="pct">✓</th></tr>';
+HABITS.forEach((name, i) => {
+  h += `<tr>${ed('h' + i, name, 'td class="name"').replace('</td class="name">', '</td>')}`;
+  for (let d = 1; d <= DAYS; d++) h += cell(`h${i}_${d}`, d === today ? 'today' : '');
+  h += `<td class="pct" id="p${i}"></td></tr>`;
+});
+$('habits').innerHTML = h;
+// Center today's column in the part not covered by the sticky name column
+if (today) { const sc = document.querySelector('.scroll'), th = document.querySelector('th.today'), nw = document.querySelector('th.name').offsetWidth;
+  sc.scrollLeft = th.offsetLeft + th.offsetWidth / 2 - nw - (sc.clientWidth - nw) / 2; }
+
+// German weekly plan
+let g = '<tr><th>Beceri</th><th>1. hafta</th><th>2. hafta</th><th>3. hafta</th><th>4. hafta</th><th>5. hafta</th></tr>';
+GERMAN.forEach((s, i) => { g += `<tr><td>${s}</td>`; for (let w = 1; w <= 5; w++) g += cell(`g${i}_${w}`); g += '</tr>'; });
+$('german').innerHTML = g;
+
+// Books
+let b = '<tr><th>Kitap</th><th>Yazar</th><th>Sayfa</th><th>Notlar</th><th>Durum</th></tr>';
+BOOKS.forEach((_, i) => b += `<tr>${ed('bt' + i, '', 'td')}${ed('ba' + i, '', 'td')}${ed('bp' + i, '', 'td')}${ed('bn' + i, '', 'td')}${cell('b' + i)}</tr>`);
+$('books').innerHTML = b;
+
+// Renovation
+let r = '<tr><th>İş</th><th>Kim / usta</th><th>Başlangıç</th><th>Bitiş</th><th>Bütçe</th><th>Durum</th></tr>';
+RENO.forEach((s, i) => r += `<tr>${ed('rn' + i, s, 'td')}${ed('rw' + i, '', 'td')}${ed('rs' + i, '', 'td')}${ed('re' + i, '', 'td')}${ed('rb' + i, '', 'td')}${cell('r' + i)}</tr>`);
+r += `<tr><td><b>TOPLAM</b></td><td></td><td></td><td></td>${ed('rTotal', '', 'td')}<td></td></tr>`;
+$('reno').innerHTML = r;
+
+// Click cells: habits cycle ✓/✗, others also allow ⏳
+document.querySelectorAll('td.c').forEach(td => {
+  const k = td.dataset.k, steps = k[0] === 'h' ? [0, 1, 2] : [0, 3, 1, 2];
+  const paint = () => { td.className = td.className.replace(/ ?s\d/g, '') + (S.c[k] ? ' s' + S.c[k] : ''); };
+  paint();
+  td.tabIndex = 0; td.setAttribute('role', 'button'); td.setAttribute('aria-label', k);
+  td.onclick = () => { S.c[k] = steps[(steps.indexOf(S.c[k] || 0) + 1) % steps.length]; if (!S.c[k]) delete S.c[k]; paint(); save(); stats(); };
+  td.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); td.onclick(); } };
+});
+
+// Editable text
+document.querySelectorAll('[data-t]').forEach(el => {
+  const k = el.dataset.t;
+  if (k in S.t) el.textContent = S.t[k];
+  el.oninput = () => { S.t[k] = el.textContent; save(); };
+});
+
+// Dates + countdowns
+function countdown(input, out, label) {
+  input.value = S.d[input.id] || '';
+  const show = () => {
+    if (!input.value) return out.textContent = '';
+    const days = Math.ceil((new Date(input.value) - new Date(now.toDateString())) / 864e5);
+    out.textContent = days >= 0 ? `${days} gün ${label}` : 'tarih geçti';
+  };
+  input.onchange = () => { S.d[input.id] = input.value; save(); show(); };
+  show();
+}
+countdown($('examDate'), $('countdown'), 'kaldı');
+countdown($('renoDate'), $('renoCountdown'), 'kaldı');
+
+function stats() {
+  HABITS.forEach((_, i) => {
+    let n = 0; for (let d = 1; d <= DAYS; d++) n += S.c[`h${i}_${d}`] === 1;
+    $('p' + i).textContent = n;
+  });
+  const done = RENO.filter((_, i) => S.c['r' + i] === 1).length, pct = Math.round(done / RENO.length * 100);
+  $('renoBar').style.width = pct + '%';
+  $('renoPct').textContent = `%${pct} (${done}/${RENO.length})`;
+}
+stats();
+
+// Line charts: levels listed top to bottom; click a day column to set, click same point to clear
+function chart(id, levels, store) {
+  const L = 92, W = 26, H = 24, T = 10, w = L + DAYS * W + 6, hgt = T + levels.length * H + 24;
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('viewBox', `0 0 ${w} ${hgt}`);
+  const draw = () => {
+    let s = '';
+    levels.forEach((lv, i) => {
+      const y = T + i * H + H / 2;
+      s += `<line x1="${L}" x2="${w - 6}" y1="${y}" y2="${y}" stroke="#cfd8dc"/><text x="${L - 8}" y="${y + 5}" text-anchor="end" font-size="15">${lv}</text>`;
+    });
+    for (let d = 1; d <= DAYS; d++) s += `<text x="${L + (d - .5) * W}" y="${hgt - 6}" text-anchor="middle" font-size="12">${d}</text>`;
+    s += `<line x1="${L}" x2="${L}" y1="${T}" y2="${hgt - 22}" stroke="#1e3a8a" stroke-width="1.5"/><line x1="${L}" x2="${w - 6}" y1="${hgt - 22}" y2="${hgt - 22}" stroke="#1e3a8a" stroke-width="1.5"/>`;
+    const pts = Object.keys(store).map(Number).sort((a, b) => a - b).map(d => [L + (d - .5) * W, T + store[d] * H + H / 2]);
+    s += `<polyline fill="none" stroke="#1e3a8a" stroke-width="2" points="${pts.join(' ')}"/>`;
+    pts.forEach(([x, y]) => s += `<circle cx="${x}" cy="${y}" r="4" fill="#1e3a8a"/>`);
+    svg.innerHTML = s;
+  };
+  svg.onclick = e => {
+    const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY;
+    const { x, y } = p.matrixTransform(svg.getScreenCTM().inverse());
+    const d = Math.floor((x - L) / W) + 1, lv = Math.floor((y - T) / H);
+    if (d < 1 || d > DAYS || lv < 0 || lv >= levels.length) return;
+    if (store[d] === lv) delete store[d]; else store[d] = lv;
+    save(); draw();
+  };
+  draw();
+  $(id).appendChild(svg);
+}
+chart('sleep', ['10', '9', '8', '7', '6', '5', '4', '3'], S.sleep);
+chart('mood', ['Çok mutlu', 'Mutlu', 'Normal', 'Yorgun', 'Üzügün'], S.mood);
+</script>
+</body>
+</html>
